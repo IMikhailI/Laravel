@@ -15,6 +15,9 @@ Route::get('/buildings/total', [BuildingControllerApi::class, 'total']);
 Route::get('/buildings/{id}', [BuildingControllerApi::class, 'show']);
 
 Route::middleware('auth:sanctum')->group(function () {
+
+    Route::post('/buildings', [BuildingControllerApi::class, 'store']);
+
     Route::get('/rooms', [RoomControllerApi::class, 'index']);
     Route::get('/rooms/total', [RoomControllerApi::class, 'total']);
     Route::get('/rooms/{id}', [RoomControllerApi::class, 'show']);

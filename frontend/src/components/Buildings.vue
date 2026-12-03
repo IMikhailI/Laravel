@@ -22,7 +22,26 @@
     >
       <Column field="id" header="ID" />
       <Column field="name" header="Название корпуса" />
+      <Column header="Фотография">
+        <template #body="{ data }">
+          <img
+            v-if="data.picture_link"
+            :src="data.picture_link"
+            :alt="data.name"
+            class="w-24 h-16 object-cover"
+          />
+        </template>
+      </Column>
 
+      <template #footer>
+        <div v-if="authStore.token" class="flex justify-end">
+          <Button
+            label="Добавить корпус"
+            icon="pi pi-plus"
+            @click="$router.push('/buildings/create')"
+          />
+        </div>
+      </template>
       <template #empty>
         Корпуса не найдены.
       </template>
@@ -34,15 +53,19 @@
 import { useDataStore } from '@/stores/dataStore'
 import DataTable from 'primevue/datatable'
 import Column from 'primevue/column'
+import Button from 'primevue/button'
+import { useAuthStore } from '@/stores/authStore'
 
 export default {
   components: {
     DataTable,
     Column,
+    Button,
   },
 
   data() {
     return {
+      authStore: useAuthStore(),
       dataStore: useDataStore(),
       first: 0,
       rows: 5,

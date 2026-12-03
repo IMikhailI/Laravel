@@ -18,5 +18,9 @@ class AuthServiceProvider extends ServiceProvider
         Gate::define('edit-room', function (User $user, Room $room) {
             return $user->name === 'Admin';
         });
+
+        Gate::define('create-building', function (User $user) {
+            return true;
+        });
     }
 }

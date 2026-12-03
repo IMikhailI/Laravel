@@ -3,10 +3,12 @@ import Home from '@/components/Home.vue'
 import Buildings from '@/components/Buildings.vue'
 import Rooms from '@/components/Rooms.vue'
 import Guests from '@/components/Guests.vue'
+import CreateBuilding from '@/components/CreateBuilding.vue'
 
 const routes = [
   {path: '/', component: Home},
   {path: '/buildings', component: Buildings},
+  {path: '/buildings/create', component: CreateBuilding},
   {path: '/rooms', component: Rooms},
   {path: '/guests', component: Guests},
 ]

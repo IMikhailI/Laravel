@@ -30,6 +30,7 @@ export const useDataStore = defineStore('data', {
 
     loading: false,
     errorMessage: '',
+    errorCode: null,
   }),
 
   actions: {
@@ -111,6 +112,24 @@ export const useDataStore = defineStore('data', {
       } catch (error) {
         this.guestsTotal = 0
         this.errorMessage = error.response?.data?.message || error.message
+      }
+    },
+
+    async createBuilding(name, picture) {
+      this.errorMessage = ''
+      this.errorCode = null
+      const formData = new FormData()
+      formData.append('name', name)
+      formData.append('picture', picture)
+
+      try {
+        const response = await axios.post(`${backendUrl}/buildings`, formData, {headers: getHeaders()})
+        this.errorCode = response.status
+        return true
+      } catch (error) {
+        this.errorCode = error.response?.status ?? 0
+        this.errorMessage = error.response?.data?.message || error.message
+        return false
       }
     },
   },

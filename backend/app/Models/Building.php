@@ -10,7 +10,7 @@ class Building extends Model
     protected $table = 'building';
     public $timestamps = false;
 
-    protected $fillable = ['name'];
+    protected $fillable = ['name', 'picture_url'];
 
     public function rooms(): HasMany
     {
