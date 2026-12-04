@@ -6,7 +6,9 @@
       @submit.prevent="submit"
       class="w-full max-w-lg p-6"
     >
-      <h2 class="text-2xl mb-4 text-center">Добавление корпуса</h2>
+      <h2 class="text-2xl mb-4 text-center">
+        {{ isEdit ? 'Редактирование корпуса' : 'Добавление корпуса' }}
+      </h2>
 
       <div class="flex flex-col gap-4">
 
@@ -32,14 +34,14 @@
             type="file"
             accept=".jpg,.jpeg,.png,.webp"
             class="sr-only"
-            required
+            :required="!isEdit"
             @change="onFileChange"
           />
         </div>
 
         <Button
           type="submit"
-          label="Создать"
+          :label="isEdit ? 'Сохранить' : 'Создать'"
           :loading="sending"
           :disabled="sending"
           class="w-full"
@@ -86,25 +88,71 @@ export default {
     }
   },
 
+  computed: {
+    buildingId() {
+      return this.$route.params.id
+    },
+
+    isEdit() {
+      return Boolean(this.buildingId)
+    },
+  },
+
+  watch: {
+    buildingId: {
+      immediate: true,
+
+      async handler(id) {
+        if (!id) {
+          this.name = ''
+          this.picture = null
+          return
+        }
+
+        const building = await this.dataStore.getBuilding(id)
+
+        if (building) {
+          this.name = building.name
+        }
+      },
+    },
+  },
+
   methods: {
     onFileChange(event) {
       this.picture = event.target.files[0] || null
     },
 
     async submit() {
-      if (!this.name || !this.picture) return
+      if (!this.name || (!this.isEdit && !this.picture)) return
 
       this.sending = true
 
       try {
-        const success = await this.dataStore.createBuilding(this.name, this.picture)
+        const success = this.isEdit
+          ? await this.dataStore.updateBuilding(
+              this.buildingId,
+              this.name,
+              this.picture
+            )
+          : await this.dataStore.createBuilding(
+              this.name,
+              this.picture
+            )
 
         if (success) {
-          this.toast.add({severity: 'success', summary: 'Успешно', detail: 'Корпус создан', life: 3000})
+          this.toast.add({
+            severity: 'success',
+            summary: 'Успешно',
+            detail: this.isEdit ? 'Корпус обновлён' : 'Корпус создан',
+            life: 3000,
+          })
 
-          this.name = ''
-          this.picture = null
-          this.$refs.pictureInput.value = ''
+          if (!this.isEdit) {
+            this.name = ''
+            this.picture = null
+            this.$refs.pictureInput.value = ''
+          }
         } else {
           this.toast.add({
             severity: 'error',

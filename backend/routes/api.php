@@ -17,6 +17,8 @@ Route::get('/buildings/{id}', [BuildingControllerApi::class, 'show']);
 Route::middleware('auth:sanctum')->group(function () {
 
     Route::post('/buildings', [BuildingControllerApi::class, 'store']);
+    Route::delete('/buildings/{id}', [BuildingControllerApi::class, 'destroy']);
+    Route::post('/buildings/{id}', [BuildingControllerApi::class, 'update']);
 
     Route::get('/rooms', [RoomControllerApi::class, 'index']);
     Route::get('/rooms/total', [RoomControllerApi::class, 'total']);

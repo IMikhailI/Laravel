@@ -8,7 +8,7 @@ import CreateBuilding from '@/components/CreateBuilding.vue'
 const routes = [
   {path: '/', component: Home},
   {path: '/buildings', component: Buildings},
-  {path: '/buildings/create', component: CreateBuilding},
+  {path: '/buildings/create/:id?', component: CreateBuilding},
   {path: '/rooms', component: Rooms},
   {path: '/guests', component: Guests},
 ]

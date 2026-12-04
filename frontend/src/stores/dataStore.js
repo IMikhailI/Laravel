@@ -34,12 +34,15 @@ export const useDataStore = defineStore('data', {
   }),
 
   actions: {
-    async getBuildings(page = 0, perpage = 5) {
+    async getBuildings(page = 0, perpage = 5, search = '') {
       this.loading = true
       this.errorMessage = ''
 
       try {
-        const response = await axios.get(`${backendUrl}/buildings`, {params: { page, perpage }, headers: getHeaders()})
+        const response = await axios.get(`${backendUrl}/buildings`, {
+          params: { page, perpage, search },
+          headers: getHeaders(),
+        })
 
         this.buildings = response.data
       } catch (error) {
@@ -50,9 +53,12 @@ export const useDataStore = defineStore('data', {
       }
     },
 
-    async getBuildingsTotal() {
+    async getBuildingsTotal(search = '') {
       try {
-        const response = await axios.get(`${backendUrl}/buildings/total`, {headers: getHeaders()})
+        const response = await axios.get(`${backendUrl}/buildings/total`, {
+          params: { search },
+          headers: getHeaders(),
+        })
 
         this.buildingsTotal = response.data
       } catch (error) {
@@ -124,6 +130,60 @@ export const useDataStore = defineStore('data', {
 
       try {
         const response = await axios.post(`${backendUrl}/buildings`, formData, {headers: getHeaders()})
+        this.errorCode = response.status
+        return true
+      } catch (error) {
+        this.errorCode = error.response?.status ?? 0
+        this.errorMessage = error.response?.data?.message || error.message
+        return false
+      }
+    },
+
+    async deleteBuilding(id) {
+      this.errorMessage = ''
+      this.errorCode = null
+
+      try {
+        const response = await axios.delete(`${backendUrl}/buildings/${id}`, {headers: getHeaders()})
+
+        this.errorCode = response.status
+        return true
+      } catch (error) {
+        this.errorCode = error.response?.status ?? 0
+        this.errorMessage = error.response?.data?.message || error.message
+        return false
+      }
+    },
+
+    async getBuilding(id) {
+      this.errorMessage = ''
+      this.errorCode = null
+
+      try {
+        const response = await axios.get(`${backendUrl}/buildings/${id}`, {headers: getHeaders()})
+
+        return response.data
+      } catch (error) {
+        this.errorCode = error.response?.status ?? 0
+        this.errorMessage = error.response?.data?.message || error.message
+        return null
+      }
+    },
+
+    async updateBuilding(id, name, picture) {
+      this.errorMessage = ''
+      this.errorCode = null
+
+      const formData = new FormData()
+      formData.append('name', name)
+
+      if (picture) {
+        formData.append('picture', picture)
+      }
+
+      try {
+        const response = await axios.post(`${backendUrl}/buildings/${id}`, formData, {headers: getHeaders()})
+
         this.errorCode = response.status
         return true
       } catch (error) {

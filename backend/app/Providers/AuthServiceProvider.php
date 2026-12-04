@@ -22,5 +22,13 @@ class AuthServiceProvider extends ServiceProvider
         Gate::define('create-building', function (User $user) {
             return true;
         });
+
+        Gate::define('destroy-building', function (User $user) {
+            return $user->name === 'Admin';
+        });
+
+        Gate::define('edit-building', function (User $user) {
+            return $user->name === 'Admin';
+        });
     }
 }
